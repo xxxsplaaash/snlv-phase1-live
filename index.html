@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SNLV Phase 1 Signal</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070807;
+        --bg-2: #10130f;
+        --panel: rgba(19, 23, 20, 0.86);
+        --panel-strong: rgba(25, 30, 27, 0.96);
+        --text: #f5f0e6;
+        --muted: #b4ada0;
+        --amber: #f0ad3d;
+        --blue: #4cc8ff;
+        --green: #8fd8a3;
+        --danger: #ff7468;
+        --line: rgba(245, 240, 230, 0.16);
+        --line-strong: rgba(240, 173, 61, 0.42);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--bg);
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        position: relative;
+        min-height: 100vh;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(76, 200, 255, 0.08) 0%, transparent 18%),
+          radial-gradient(circle at top left, rgba(240, 173, 61, 0.12), transparent 32rem),
+          var(--bg);
+      }
+
+      .app::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(245, 240, 230, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245, 240, 230, 0.035) 1px, transparent 1px);
+        background-size: 58px 58px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 78%);
+      }
+
+      .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          linear-gradient(180deg, rgba(7, 8, 7, 0.97), rgba(7, 8, 7, 0.92)),
+          repeating-linear-gradient(0deg, rgba(245, 240, 230, 0.035) 0, rgba(245, 240, 230, 0.035) 1px, transparent 1px, transparent 4px);
+        transition: opacity 260ms ease, visibility 260ms ease;
+      }
+
+      .boot.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .boot-shell {
+        width: min(680px, 100%);
+        border: 1px solid var(--line-strong);
+        background: rgba(10, 12, 10, 0.9);
+        padding: clamp(22px, 5vw, 42px);
+        box-shadow: 0 24px 90px rgba(0, 0, 0, 0.48);
+      }
+
+      .terminal {
+        min-height: 132px;
+        white-space: pre-wrap;
+        color: var(--green);
+        font: 700 clamp(14px, 3vw, 18px) / 1.65 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 0.68em;
+        height: 1.1em;
+        margin-left: 4px;
+        transform: translateY(3px);
+        background: var(--amber);
+        animation: blink 0.85s steps(2, start) infinite;
+      }
+
+      .main {
+        position: relative;
+        z-index: 1;
+      }
+
+      .section {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 auto;
+        padding: clamp(56px, 9vw, 112px) 0;
+      }
+
+      .hero {
+        min-height: 86vh;
+        display: grid;
+        align-content: end;
+        padding-top: 120px;
+      }
+
+      .hero-inner {
+        width: min(940px, 100%);
+      }
+
+      .eyebrow,
+      .status-label,
+      .card-kicker,
+      .meta {
+        color: var(--blue);
+        font: 800 12px / 1.4 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+
+      .eyebrow,
+      .status-label,
+      .card-kicker {
+        margin: 0 0 14px;
+      }
+
+      .amber {
+        color: var(--amber);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 22px;
+        max-width: 880px;
+        font-size: clamp(46px, 10vw, 108px);
+        line-height: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        margin-bottom: 18px;
+        font-size: clamp(32px, 6vw, 64px);
+        line-height: 0.95;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        margin-bottom: 10px;
+        font-size: clamp(18px, 3vw, 28px);
+        line-height: 1.06;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 760px;
+        color: var(--muted);
+        font-size: clamp(18px, 2.4vw, 24px);
+        line-height: 1.48;
+      }
+
+      .copy {
+        max-width: 820px;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.75;
+      }
+
+      .copy strong {
+        color: var(--text);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.74fr);
+        gap: clamp(24px, 6vw, 72px);
+        align-items: start;
+      }
+
+      .panel,
+      .card,
+      .meter,
+      .transmission,
+      .legal-box {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+      }
+
+      .panel {
+        padding: clamp(20px, 4vw, 34px);
+      }
+
+      .card,
+      .transmission,
+      .legal-box {
+        padding: 22px;
+      }
+
+      .card p,
+      .transmission p,
+      .legal-box p {
+        color: var(--muted);
+        line-height: 1.62;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .grid.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .grid.five {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .boot-actions,
+      .hero-actions,
+      .section-actions,
+      .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .boot-actions {
+        margin-top: 28px;
+        justify-content: space-between;
+      }
+
+      .btn {
+        min-height: 46px;
+        border: 1px solid rgba(245, 240, 230, 0.22);
+        background: rgba(245, 240, 230, 0.06);
+        color: var(--text);
+        padding: 0 18px;
+        cursor: pointer;
+        text-transform: uppercase;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      }
+
+      .btn:hover,
+      .btn:focus-visible {
+        border-color: var(--amber);
+        background: rgba(240, 173, 61, 0.14);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .btn.primary {
+        background: var(--amber);
+        border-color: var(--amber);
+        color: #120f0a;
+      }
+
+      .btn.blue {
+        border-color: rgba(76, 200, 255, 0.48);
+        color: #d9f5ff;
+      }
+
+      .btn.ghost {
+        background: transparent;
+      }
+
+      .btn[disabled] {
+        cursor: not-allowed;
+        opacity: 0.56;
+        transform: none;
+      }
+
+      .dossier {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: 22px;
+        transition: grid-template-rows 220ms ease;
+      }
+
+      .dossier[aria-hidden="false"] {
+        grid-template-rows: 1fr;
+      }
+
+      .dossier-inner {
+        overflow: hidden;
+      }
+
+      .dossier-grid {
+        padding-top: 4px;
+      }
+
+      .meter {
+        overflow: hidden;
+      }
+
+      .meter-top {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 18px;
+        align-items: start;
+        padding: clamp(22px, 4vw, 34px);
+        border-bottom: 1px solid var(--line);
+        background: rgba(76, 200, 255, 0.05);
+      }
+
+      .meter-number {
+        font-size: clamp(32px, 7vw, 72px);
+        line-height: 0.9;
+        font-weight: 900;
+        color: var(--amber);
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .progress-track {
+        height: 14px;
+        background: rgba(245, 240, 230, 0.1);
+        border: 1px solid rgba(245, 240, 230, 0.18);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        width: var(--progress, 0%);
+        height: 100%;
+        background: linear-gradient(90deg, var(--amber), var(--blue));
+        transition: width 420ms ease;
+      }
+
+      .funding-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1px;
+        background: var(--line);
+      }
+
+      .source {
+        background: rgba(9, 11, 10, 0.94);
+        padding: 18px;
+      }
+
+      .source-row,
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+      }
+
+      .source .progress-track {
+        height: 8px;
+        margin: 12px 0;
+      }
+
+      .meta-row {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .speech {
+        position: relative;
+        border-left: 3px solid var(--blue);
+        padding-left: 18px;
+      }
+
+      .avatar-mark {
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 18px;
+        border: 1px solid rgba(76, 200, 255, 0.42);
+        background: rgba(76, 200, 255, 0.08);
+        color: var(--blue);
+        font: 900 30px / 1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      .vault-card {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .vault-card::before {
+        content: attr(data-status);
+        position: absolute;
+        top: 14px;
+        right: -46px;
+        width: 160px;
+        padding: 6px 0;
+        transform: rotate(35deg);
+        background: rgba(255, 116, 104, 0.18);
+        border: 1px solid rgba(255, 116, 104, 0.32);
+        color: #ffd1cb;
+        text-align: center;
+        font: 800 11px / 1 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        letter-spacing: 0.1em;
+      }
+
+      .input {
+        min-width: min(100%, 300px);
+        min-height: 46px;
+        border: 1px solid rgba(245, 240, 230, 0.22);
+        background: rgba(5, 6, 5, 0.72);
+        color: var(--text);
+        padding: 0 14px;
+      }
+
+      .input:focus {
+        outline: 2px solid rgba(76, 200, 255, 0.42);
+        outline-offset: 2px;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .status-text,
+      .form-status {
+        color: var(--green);
+        font: 700 12px / 1.45 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        text-transform: uppercase;
+      }
+
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 900;
+        width: min(360px, calc(100% - 36px));
+        padding: 16px 18px;
+        border: 1px solid var(--line-strong);
+        background: rgba(8, 10, 8, 0.94);
+        color: var(--text);
+        opacity: 0;
+        transform: translateY(14px);
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.36);
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .footer {
+        position: relative;
+        z-index: 1;
+        border-top: 1px solid var(--line);
+        background: rgba(4, 5, 4, 0.72);
+      }
+
+      .footer .section {
+        padding-top: 38px;
+        padding-bottom: 38px;
+      }
+
+      .footer-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 920px) {
+        .split,
+        .grid,
+        .grid.two,
+        .grid.four,
+        .grid.five,
+        .funding-list {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: 76vh;
+          padding-top: 90px;
+        }
+
+        .meter-top {
+          grid-template-columns: 1fr;
+        }
+
+        .meter-number {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .section {
+          width: min(100% - 28px, 1180px);
+          padding: 54px 0;
+        }
+
+        .boot-actions,
+        .hero-actions,
+        .section-actions,
+        .form-row {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .btn,
+        .input {
+          width: 100%;
+        }
+
+        .terminal {
+          min-height: 118px;
+        }
+
+        .boot-shell,
+        .panel,
+        .card,
+        .transmission,
+        .legal-box {
+          padding: 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="boot" id="bootOverlay" role="dialog" aria-modal="true" aria-label="Signal intercept">
+        <div class="boot-shell">
+          <p class="eyebrow amber">Signal Intercept</p>
+          <div class="terminal" id="bootText" aria-live="polite"></div>
+          <span class="cursor" aria-hidden="true"></span>
+          <div class="boot-actions">
+            <button class="btn primary" id="enterSignalButton" type="button">Enter Signal</button>
+            <button class="btn ghost" id="skipIntroButton" type="button">Skip Intro</button>
+          </div>
+        </div>
+      </div>
+
+      <main class="main">
+        <section class="section hero" id="top">
+          <div class="hero-inner">
+            <p class="eyebrow">Incoming Signal</p>
+            <h1>This is SNLV. We have been waiting for you.</h1>
+            <p class="lead">Somewhere in South Africa, a game is being built. A universe is being assembled. And the people who get here early matter more than they know.</p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#founding-list">Answer the Signal</a>
+              <a class="btn blue" href="#mission-brief">Read the Brief</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="mission-brief">
+          <div class="split">
+            <div>
+              <p class="eyebrow amber">Mission Brief</p>
+              <h2>The game South Africa never got to make. Until now.</h2>
+              <div class="copy">
+                <p>South Africa has one of the richest, wildest, most cinematic urban landscapes on the planet. The characters are real. The tension is real. The comedy is real. The danger is real. Nobody has built the game this world deserves.</p>
+                <p>Until Satellite Games.</p>
+                <p>We are developing an original open-world action/adventure title set in South Africa - a game that captures the street energy, the culture, the absurdity, the heat, and the ambition of a place the world keeps underestimating.</p>
+                <p>It will be cinematic. It will be bold. It will be South African to its soul.</p>
+                <p><strong>And right now, it needs early believers.</strong></p>
+              </div>
+              <button class="btn blue" id="missionBriefButton" type="button" aria-expanded="false" aria-controls="missionDossierBox">Read the Brief</button>
+            </div>
+            <aside class="panel">
+              <p class="status-label amber">Campaign Label</p>
+              <h3>CHAPTER ONE &mdash; THE FOUNDING CAMPAIGN</h3>
+              <p class="copy">Chapter One is the foundation layer: the moment where the universe becomes public enough for early believers, sponsors, collaborators, and future crew to gather around the mission.</p>
+            </aside>
+          </div>
+          <div class="dossier" id="missionDossierBox" aria-hidden="true">
+            <div class="dossier-inner">
+              <div class="grid dossier-grid" id="dossierCards"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="funding-meter">
+          <p class="eyebrow">Signal Meter</p>
+          <h2>Mission status: active</h2>
+          <p class="lead">Every confirmed contribution moves the mission forward. Here is exactly where the signal stands.</p>
+          <div class="meter">
+            <div class="meter-top">
+              <div>
+                <p class="status-label amber" id="fundingStatusLabel"></p>
+                <h3 id="fundingPhaseTitle"></h3>
+                <p class="copy" id="fundingDisclosure"></p>
+              </div>
+              <div class="meter-number" id="fundingTotalText"></div>
+            </div>
+            <div style="padding: 22px;">
+              <div class="source-row meta">
+                <span>Confirmed progress</span>
+                <span id="fundingPercentText"></span>
+              </div>
+              <div class="progress-track" aria-label="Funding progress">
+                <div class="progress-fill" id="mainFundingBar"></div>
+              </div>
+              <div class="meta-row">
+                <span id="fundingGoalText"></span>
+                <span id="lastUpdatedText"></span>
+              </div>
+            </div>
+            <div class="funding-list" id="fundingSources"></div>
+          </div>
+        </section>
+
+        <section class="section" id="founding-list">
+          <div class="split">
+            <div>
+              <p class="eyebrow amber">Founding Call</p>
+              <h2>Pick your role in Chapter One.</h2>
+              <p class="lead">This is not about passive attention. Chapter One is for people who want to be part of the first visible push.</p>
+            </div>
+            <div class="panel">
+              <form id="signupForm" novalidate>
+                <p class="status-label">Founding List Placeholder</p>
+                <div class="form-row">
+                  <label class="visually-hidden" for="signupEmail">Email</label>
+                  <input class="input" id="signupEmail" name="email" type="email" autocomplete="email" placeholder="signal@example.com" />
+                  <button class="btn primary" type="submit">Join the Founding List</button>
+                </div>
+                <p class="form-status" id="signupStatus" role="status">No data is transmitted in Phase 1 preview mode.</p>
+              </form>
+            </div>
+          </div>
+          <div class="grid four" id="roleCards" style="margin-top: 18px;"></div>
+        </section>
+
+        <section class="section" id="universe-preview">
+          <p class="eyebrow">Universe Preview</p>
+          <h2>This is not one project.</h2>
+          <p class="lead">SNLV is an entertainment universe in formation. The game is the first signal. It is not the last.</p>
+          <div class="grid five" id="universeNodes"></div>
+        </section>
+
+        <section class="section" id="stars-preview">
+          <div class="split">
+            <div>
+              <p class="eyebrow amber">STARS Intercept</p>
+              <h2>First signal detected.</h2>
+              <div class="speech copy">
+                <p>You are still reading. That already makes you different.</p>
+                <p>Most people clicked away three sections ago. You did not. That counts.</p>
+                <p>There is a STAR waiting for you if you join the mission. Just saying.</p>
+              </div>
+              <button class="btn blue" id="claimFirstSignalButton" type="button">Claim First Signal</button>
+            </div>
+            <aside class="panel">
+              <div class="avatar-mark" aria-hidden="true">S*</div>
+              <h3>STARS are not points.</h3>
+              <p class="copy">They are proof that the signal saw you. Full account-linked achievements arrive in a later phase.</p>
+            </aside>
+          </div>
+          <div class="grid" id="starsCards" style="margin-top: 18px;"></div>
+        </section>
+
+        <section class="section" id="vault-preview">
+          <p class="eyebrow">Vault Preview</p>
+          <h2>The Vault is sealed.</h2>
+          <p class="lead">Collector drops are not ordinary merchandise. They are artifacts from the founder era. When the vault opens, you will want to be on the list.</p>
+          <div class="grid two" id="vaultCards"></div>
+        </section>
+
+        <section class="section" id="transmissions-preview">
+          <p class="eyebrow amber">Transmissions</p>
+          <h2>Transmissions are open.</h2>
+          <div class="grid two" id="updatesCards"></div>
+        </section>
+
+        <section class="section" id="legal-disclaimer">
+          <p class="eyebrow">Legal / Disclaimers</p>
+          <h2>Signal clarity.</h2>
+          <div class="grid two" id="legalCards"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="section">
+          <div class="footer-grid">
+            <p class="status-label amber">SNLV / Signal Out</p>
+            <nav class="footer-links" aria-label="Footer">
+              <a href="#top">Top</a>
+              <a href="#mission-brief">Brief</a>
+              <a href="#funding-meter">Mission Status</a>
+              <a href="#stars-preview">STARS</a>
+              <a href="#vault-preview">Vault</a>
+              <a href="#legal-disclaimer">Disclaimers</a>
+            </nav>
+          </div>
+        </div>
+      </footer>
+
+      <div class="toast" id="signalToast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const fundingProgress = {
+          phaseNumber: 1,
+          phaseName: "Chapter One",
+          phaseGoal: 0,
+          currentTotal: 0,
+          backerCount: 0,
+          statusLabel: "SIGNAL GATHERING",
+          lastUpdated: "2026-05-24",
+          publicDisclosure:
+            "Progress data is updated manually and reflects confirmed support to date. The meter starts at zero until real values are confirmed."
+        };
+
+        const fundingSources = [
+          ["Direct Contributions", 0, 0, "Confirmed direct support only."],
+          ["Collector Drops", 0, 0, "Vault artifacts are locked in Phase 1."],
+          ["Sponsor Support", 0, 0, "Confirmed sponsor support only."],
+          ["Events & Activations", 0, 0, "Future events and activations."],
+          ["Private Backers", 0, 0, "Confirmed private support only."],
+          ["Community Campaigns", 0, 0, "Community-led activity when approved."]
+        ];
+
+        const dossierCards = [
+          ["THE GAP", "South Africa is endlessly cinematic, but globally underused in major interactive worlds. Chapter One exists to change that."],
+          ["THE GAME", "An original South African open-world action/adventure game with cinematic missions, unforgettable characters, street-level tension, humor, danger, and ambition."],
+          ["THE CURRENT PHASE", "The project is in early development. Phase 1 is about concept work, prototype foundations, campaign materials, creative direction, and proof that the signal has people behind it."],
+          ["HOW SUPPORT HELPS", "Support helps build the foundation: writing, design, prototypes, art direction, production planning, campaign operations, and the first public proof points."]
+        ];
+
+        const roleCards = [
+          ["SIGNAL", "You heard it early."],
+          ["OPERATIVE", "You answered the call."],
+          ["FOUNDING CREW", "You helped build the foundation."],
+          ["MISSION PATRON", "You made the mission possible."]
+        ];
+
+        const universeNodes = [
+          ["SNLV Holdings", "Signal source and parent universe"],
+          ["Satellite Games", "Future gaming division and home of Chapter One"],
+          ["Silva Studios", "Creative production engine"],
+          ["STARS", "Mascots, achievements, loyalty identity, and community symbols"],
+          ["The Vault", "Founder-era collector artifacts"]
+        ];
+
+        const stars = [
+          {
+            name: "FIRST SIGNAL",
+            category: "Signal Star",
+            lore: "The first STAR notices people who stayed long enough for the mission to register them.",
+            line: "You stayed long enough for the system to notice.",
+            unlock: "Join the founding list during Chapter One."
+          },
+          {
+            name: "FIELD ECHO",
+            category: "Field Star",
+            lore: "A future STAR for people who help the signal travel.",
+            line: "The signal moves because someone carried it.",
+            unlock: "Future community participation milestone."
+          },
+          {
+            name: "FOUNDER STATIC",
+            category: "Founder Star",
+            lore: "A founder-era STAR reserved for verified early supporters and collaborators.",
+            line: "Some signals only appear once.",
+            unlock: "Future verified founder-era role."
+          }
+        ];
+
+        const collectorDrops = [
+          {
+            name: "Founder Issue - Series 001",
+            classification: "Founder Issue",
+            method: "Clearance pending",
+            description:
+              "A sealed founder-era artifact concept for Chapter One. Details open only after legal and campaign setup are approved.",
+            star: "FIRST SIGNAL",
+            number: 1,
+            status: "LOCKED"
+          },
+          {
+            name: "Signal Patch - Prototype",
+            classification: "Signal Issue",
+            method: "Alert list only",
+            description:
+              "A future signal-mark artifact for people who join the founder-era list.",
+            star: "FIRST SIGNAL",
+            number: 2,
+            status: "COMING SOON"
+          }
+        ];
+
+        const updates = [
+          {
+            title: "FIRST TRANSMISSION: CHAPTER ONE IS OPENING",
+            date: "2026-05-24",
+            category: "Mission Update",
+            summary:
+              "The signal is live. SNLV is opening Chapter One, the founding campaign for an original South African open-world action/adventure game."
+          },
+          {
+            title: "CAMPAIGN BRIEF: WHY SOUTH AFRICA",
+            date: "2026-05-24",
+            category: "Game",
+            summary:
+              "South Africa is cinematic, chaotic, funny, tense, ambitious, and underrepresented in major interactive worlds."
+          }
+        ];
+
+        const legalLines = [
+          "This information is for transparency only and does not constitute legal, financial, or investment advice.",
+          "This project is in active development. Support helps development activity and campaign operations. It is not access to a completed game and does not guarantee a release date.",
+          "Nothing on this site offers equity, revenue share, securities, or financial return.",
+          "Personal information should not be collected through live forms until privacy terms and consent language are approved."
+        ];
+
+        const $ = (selector) => document.querySelector(selector);
+        const escapeHtml = (value) =>
+          String(value ?? "").replace(/[&<>"']/g, (character) => {
+            const replacements = {
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              "\"": "&quot;",
+              "'": "&#39;"
+            };
+            return replacements[character];
+          });
+
+        const formatCurrency = (value) =>
+          new Intl.NumberFormat("en-ZA", {
+            style: "currency",
+            currency: "ZAR",
+            maximumFractionDigits: 0
+          }).format(Number(value) || 0);
+
+        const progressPercent = (currentAmount, goalAmount) => {
+          const current = Number(currentAmount) || 0;
+          const goal = Number(goalAmount) || 0;
+          if (goal <= 0) return 0;
+          return Math.max(0, Math.min(100, Math.round((current / goal) * 100)));
+        };
+
+        const renderPairs = (selector, items, kickerClass = "") => {
+          const target = $(selector);
+          if (!target) return;
+          target.innerHTML = items
+            .map(
+              ([title, text]) => `
+                <article class="card">
+                  <p class="card-kicker ${kickerClass}">${escapeHtml(title)}</p>
+                  <p>${escapeHtml(text)}</p>
+                </article>
+              `
+            )
+            .join("");
+        };
+
+        const renderFunding = () => {
+          const totalPercent = progressPercent(fundingProgress.currentTotal, fundingProgress.phaseGoal);
+          $("#fundingStatusLabel").textContent = fundingProgress.statusLabel;
+          $("#fundingPhaseTitle").textContent = `${fundingProgress.phaseName} / Phase ${fundingProgress.phaseNumber}`;
+          $("#fundingDisclosure").textContent = fundingProgress.publicDisclosure;
+          $("#fundingTotalText").textContent = formatCurrency(fundingProgress.currentTotal);
+          $("#fundingPercentText").textContent = `${totalPercent}%`;
+          $("#mainFundingBar").style.setProperty("--progress", `${totalPercent}%`);
+          $("#fundingGoalText").textContent =
+            fundingProgress.phaseGoal > 0
+              ? `Target: ${formatCurrency(fundingProgress.phaseGoal)}`
+              : "Target: Pending verified target";
+          $("#lastUpdatedText").textContent = `Last updated: ${fundingProgress.lastUpdated}`;
+
+          $("#fundingSources").innerHTML = fundingSources
+            .map(([label, current, goal, notes]) => {
+              const percent = progressPercent(current, goal);
+              return `
+                <article class="source">
+                  <div class="source-row">
+                    <strong>${escapeHtml(label)}</strong>
+                    <span class="meta">${percent}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="--progress: ${percent}%"></div>
+                  </div>
+                  <div class="meta-row">
+                    <span>${escapeHtml(formatCurrency(current))} confirmed</span>
+                    <span>${goal > 0 ? escapeHtml(formatCurrency(goal)) : "No public target"}</span>
+                  </div>
+                  <p>${escapeHtml(notes)}</p>
+                </article>
+              `;
+            })
+            .join("");
+        };
+
+        const renderStars = () => {
+          $("#starsCards").innerHTML = stars
+            .map(
+              (star) => `
+                <article class="card">
+                  <p class="card-kicker">${escapeHtml(star.category)}</p>
+                  <h3>${escapeHtml(star.name)}</h3>
+                  <p>${escapeHtml(star.lore)}</p>
+                  <p><strong>${escapeHtml(star.line)}</strong></p>
+                  <p class="meta">Unlock: ${escapeHtml(star.unlock)}</p>
+                </article>
+              `
+            )
+            .join("");
+        };
+
+        const renderVault = () => {
+          $("#vaultCards").innerHTML = collectorDrops
+            .map(
+              (drop) => `
+                <article class="card vault-card" data-status="${escapeHtml(drop.status)}">
+                  <p class="card-kicker amber">Artifact ${drop.number} / ${escapeHtml(drop.classification)}</p>
+                  <h3>${escapeHtml(drop.name)}</h3>
+                  <p>${escapeHtml(drop.description)}</p>
+                  <p class="meta">Clearance: ${escapeHtml(drop.method)} / STAR: ${escapeHtml(drop.star)}</p>
+                  <button class="btn ghost vault-alert" type="button" data-artifact="${escapeHtml(drop.name)}">Request Vault Alert</button>
+                </article>
+              `
+            )
+            .join("");
+        };
+
+        const renderUpdates = () => {
+          $("#updatesCards").innerHTML = updates
+            .map(
+              (update) => `
+                <article class="transmission">
+                  <p class="card-kicker">${escapeHtml(update.category)} / ${escapeHtml(update.date)}</p>
+                  <h3>${escapeHtml(update.title)}</h3>
+                  <p>${escapeHtml(update.summary)}</p>
+                </article>
+              `
+            )
+            .join("");
+        };
+
+        const renderLegal = () => {
+          $("#legalCards").innerHTML = legalLines
+            .map(
+              (line) => `
+                <article class="legal-box">
+                  <p>${escapeHtml(line)}</p>
+                </article>
+              `
+            )
+            .join("");
+        };
+
+        const showToast = (message) => {
+          const toast = $("#signalToast");
+          if (!toast) return;
+          toast.textContent = message;
+          toast.classList.add("is-visible");
+          window.clearTimeout(showToast.timer);
+          showToast.timer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+        };
+
+        const initBoot = () => {
+          const output = $("#bootText");
+          const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const fullText = [
+            "SNLV_OS v1.0 INITIALIZING...",
+            "SIGNAL DETECTED.",
+            "CLEARANCE: PENDING.",
+            "MISSION STATUS: PHASE 1 ACTIVE."
+          ].join("\n");
+
+          if (!output) return;
+          if (reducedMotion) {
+            output.textContent = fullText;
+            return;
+          }
+
+          let index = 0;
+          const typeNext = () => {
+            output.textContent = fullText.slice(0, index);
+            index += 1;
+            if (index <= fullText.length) {
+              window.setTimeout(typeNext, 24);
+            }
+          };
+          window.setTimeout(typeNext, 240);
+        };
+
+        const dismissBoot = () => {
+          $("#bootOverlay")?.classList.add("is-hidden");
+          showToast("Signal accepted. Welcome to Chapter One.");
+        };
+
+        const bindEvents = () => {
+          $("#enterSignalButton")?.addEventListener("click", dismissBoot);
+          $("#skipIntroButton")?.addEventListener("click", dismissBoot);
+
+          $("#missionBriefButton")?.addEventListener("click", (event) => {
+            const button = event.currentTarget;
+            const dossier = $("#missionDossierBox");
+            const isOpen = dossier?.getAttribute("aria-hidden") === "false";
+            dossier?.setAttribute("aria-hidden", String(isOpen));
+            button.setAttribute("aria-expanded", String(!isOpen));
+            button.textContent = isOpen ? "Read the Brief" : "Close Dossier";
+            if (!isOpen) showToast("Mission dossier expanded.");
+          });
+
+          $("#claimFirstSignalButton")?.addEventListener("click", () => {
+            showToast("FIRST SIGNAL logged locally. Account-linked STARS arrive later.");
+          });
+
+          $("#signupForm")?.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const emailInput = $("#signupEmail");
+            const status = $("#signupStatus");
+            const value = emailInput?.value?.trim() || "";
+
+            if (!value || !emailInput.checkValidity()) {
+              status.textContent = "Enter a valid signal address for local preview.";
+              showToast("Signal address needs a quick check.");
+              return;
+            }
+
+            status.textContent =
+              "FIRST SIGNAL logged. Manual confirmation follows when the live supporter system opens.";
+            emailInput.value = "";
+            showToast("FIRST SIGNAL logged locally. No data was transmitted.");
+          });
+
+          document.addEventListener("click", (event) => {
+            const button = event.target.closest(".vault-alert");
+            if (!button) return;
+            const artifact = button.getAttribute("data-artifact") || "Vault artifact";
+            showToast(`${artifact}: Vault alert logged locally. Clearance is not open yet.`);
+          });
+        };
+
+        const render = () => {
+          renderPairs("#dossierCards", dossierCards, "amber");
+          renderFunding();
+          renderPairs("#roleCards", roleCards);
+          renderPairs("#universeNodes", universeNodes, "amber");
+          renderStars();
+          renderVault();
+          renderUpdates();
+          renderLegal();
+          bindEvents();
+          initBoot();
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", render);
+        } else {
+          render();
+        }
+      })();
+    </script>
+  </body>
+</html>
